@@ -1,0 +1,135 @@
+# =============================================================================
+# portfolio_analyzer — Configuration Template
+# =============================================================================
+# Copy this file to config.yaml and edit for your account.
+# Run:  python main.py config.yaml
+# =============================================================================
+
+
+# ---------------------------------------------------------------------------
+# Account metadata  (informational; appears in report header)
+# ---------------------------------------------------------------------------
+account:
+  name:   "Merrill Edge CMA"          # display name
+  number: "53Z-88718"                 # account number
+  owner:  "Bhasker + Shobha Thodla"   # account owner(s)
+
+
+# ---------------------------------------------------------------------------
+# Input
+# ---------------------------------------------------------------------------
+input:
+  # format: "pdf"  →  parse brokerage PDF statements
+  # format: "csv"  →  parse CSV transaction exports
+  format: pdf
+
+  # frequency: "annual"   →  one file per year  (e.g. 2020.pdf, 2021.pdf)
+  # frequency: "monthly"  →  one file per month (e.g. 2024-01.pdf, 2024-02.csv)
+  frequency: annual
+
+  # Directory containing the input files.
+  # Relative paths are resolved from this config file's directory.
+  directory: ../statements
+
+  # PDF profile (only used when format: pdf).
+  # Supported: merrill_edge
+  profile: merrill_edge
+
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+output:
+  # Path for the output Excel workbook.
+  # Relative paths are resolved from this config file's directory.
+  file: Portfolio_Analysis.xlsx
+
+  # Set to false to prevent overwriting an existing file.
+  overwrite: true
+
+
+# ---------------------------------------------------------------------------
+# CSV column mappings  (only used when format: csv)
+# ---------------------------------------------------------------------------
+csv:
+  # Map logical field names → actual CSV header names in your files.
+  # Remove or leave blank any fields your CSV doesn't have.
+  columns:
+    date:             "Date"
+    symbol:           "Symbol"
+    description:      "Description"
+    transaction_type: "Action"         # column containing buy/sell/dividend etc.
+    quantity:         "Quantity"
+    price:            "Price"
+    amount:           "Amount"
+    cost_basis:       "Cost Basis"
+
+  # Python strptime format string for the date column.
+  date_format: "%m/%d/%Y"
+
+  # Map each TxnType to the raw strings that appear in your transaction_type column.
+  # Add as many synonyms as needed.
+  transaction_types:
+    buy:          ["Buy", "Purchase", "Reinvest Shares"]
+    sell:         ["Sell", "Redemption"]
+    transfer_in:  ["Transfer In", "ACAT In", "Journal"]
+    transfer_out: ["Transfer Out", "ACAT Out"]
+    dividend:     ["Dividend", "Cash Dividend", "Taxable Dividends",
+                   "Taxable Interest", "Bank Interest"]
+    reinvestment: ["Reinvest Shares", "Reinvestment", "Reinvest Dividend",
+                   "Automatic Investment"]
+    fee:          ["Fee", "Commission", "Service Charge", "Margin Interest"]
+
+  # Rows where these fields are empty are silently skipped.
+  skip_rows_if_empty: ["date", "amount"]
+
+
+# ---------------------------------------------------------------------------
+# Price history
+# ---------------------------------------------------------------------------
+price_history:
+  # Set to false to skip the Yahoo Finance fetch entirely (faster, offline mode).
+  fetch_yahoo: true
+
+  # Earliest date for which to request price history.
+  start_date: "2020-01-01"
+
+  # Yahoo Finance interval: "1mo" (monthly), "1wk" (weekly), "1d" (daily)
+  interval: "1mo"
+
+  # Per-request timeout in seconds.
+  timeout: 10
+
+
+# ---------------------------------------------------------------------------
+# Manual cost basis overrides
+# ---------------------------------------------------------------------------
+# Supply the TOTAL cost basis (in $) for positions where the brokerage
+# reports N/A (typically transferred-in positions).
+# Leave a symbol out or set to null to skip.
+# ---------------------------------------------------------------------------
+manual_cost_basis:
+  # DHI:  359.50
+  # ORCL: 400.00
+  # RDN:  410.99
+  # SCHW: 200.00
+
+
+# ---------------------------------------------------------------------------
+# Manual price overrides
+# ---------------------------------------------------------------------------
+# For delisted, taken-private, or otherwise unavailable tickers, provide
+# the most recent known price.  Yahoo Finance fetch is skipped for these.
+# ---------------------------------------------------------------------------
+manual_prices:
+  # SKX: 25.42    # taken private by 3G Capital in 2025
+
+
+# ---------------------------------------------------------------------------
+# Analytics tuning  (optional — defaults are usually fine)
+# ---------------------------------------------------------------------------
+analytics:
+  xirr_max_iterations: 200
+  xirr_tolerance:      1.0e-8
+  xirr_guess:          0.10    # starting rate guess (10%)
+  min_cost_for_xirr:   1.0     # skip XIRR if effective cost basis < $1
